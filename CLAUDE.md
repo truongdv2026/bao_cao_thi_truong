@@ -15,14 +15,14 @@ Nếu `market.market_open` = `false`, mở đầu mục 2 (Chứng khoán VN30) 
 Trong đó `<thứ, ngày>` lấy từ `market.next_trading_day`, và kèm giá đóng cửa gần nhất (`vn30.index_vn30.current`, `vn30.index_vn30.date`).
 
 ## Mục 1: Vĩ mô Hoa Kỳ (FRED)
-Bảng 7 chỉ tiêu, lấy từ `macro.series` trong `data.json`: chỉ số USD (`dollar_broad_index`, không phải DXY của ICE), tỷ lệ thất nghiệp (`unemployment_pct`), lạm phát CPI so cùng kỳ (`inflation_yoy_pct`), cung tiền M2 (`m2_billion_usd`), tổng nợ công liên bang (`public_debt_trillion_usd`), dầu WTI (`wti_usd_bbl`), dầu Brent (`brent_usd_bbl`). Ghi kỳ dữ liệu của từng chỉ tiêu.
+Bảng 8 chỉ tiêu, lấy từ `macro.series` trong `data.json`: DXY ICE (`dxy_ice`, từ Yahoo Finance), chỉ số USD rổ thương mại rộng của FRED (`dollar_broad_index`, khác DXY), tỷ lệ thất nghiệp (`unemployment_pct`), lạm phát CPI so cùng kỳ (`inflation_yoy_pct`), cung tiền M2 (`m2_billion_usd`), tổng nợ công liên bang (`public_debt_trillion_usd`), dầu WTI (`wti_usd_bbl`), dầu Brent (`brent_usd_bbl`). Ghi kỳ dữ liệu của từng chỉ tiêu.
 
 ## Mẫu báo cáo (tiếng Việt)
 
 # Báo cáo thị trường – <generated_at>
 
 ## 1) Vĩ mô Hoa Kỳ
-- Bảng 7 chỉ tiêu như mô tả ở trên
+- Bảng 8 chỉ tiêu như mô tả ở trên
 
 ## 2) Chứng khoán VN30
 - Trạng thái: (theo quy tắc trên)

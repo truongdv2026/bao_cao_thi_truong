@@ -51,7 +51,8 @@ def section_macro(d: dict) -> list[str]:
         out.append("Không có dữ liệu vĩ mô (lỗi nguồn FRED).")
         return out
     rows = [
-        ("Chỉ số USD (DTWEXBGS, rổ thương mại rộng – không phải DXY của ICE)", "dollar_broad_index", "", 2),
+        ("DXY – ICE US Dollar Index (Yahoo Finance)", "dxy_ice", "", 2),
+        ("Chỉ số USD rổ thương mại rộng (DTWEXBGS, FRED – khác DXY)", "dollar_broad_index", "", 2),
         ("Tỷ lệ thất nghiệp (%)", "unemployment_pct", "%", 1),
         ("Lạm phát CPI so cùng kỳ (%)", "inflation_yoy_pct", "%", 2),
         ("Cung tiền M2 (tỷ USD)", "m2_billion_usd", "tỷ USD", 1),

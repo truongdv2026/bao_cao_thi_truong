@@ -450,6 +450,37 @@ def fetch_fred(series_id: str) -> list[dict]:
     return rows
 
 
+def fetch_dxy() -> dict:
+    """DXY (ICE US Dollar Index). Ưu tiên Yahoo (DX-Y.NYB), dự phòng Stooq (dx.f)."""
+    errs = []
+    try:
+        d = get_json("https://query1.finance.yahoo.com/v8/finance/chart/DX-Y.NYB",
+                     params={"range": "1mo", "interval": "1d"})
+        res = d["chart"]["result"][0]
+        ts = res["timestamp"]
+        closes = res["indicators"]["quote"][0]["close"]
+        rows = [{"date": datetime.fromtimestamp(t, tz=TZ).date().isoformat(), "value": round(float(c), 3)}
+                for t, c in zip(ts, closes) if c is not None]
+        return {"source": "Yahoo Finance (DX-Y.NYB, ICE US Dollar Index)", "data": rows, "latest": rows[-1]}
+    except Exception as ex:
+        errs.append(f"Yahoo: {ex}")
+    try:
+        r = requests.get("https://stooq.com/q/d/l/?s=dx.f&i=d", headers=HEADERS, timeout=TIMEOUT)
+        r.raise_for_status()
+        lines = r.text.strip().splitlines()[1:]
+        rows = []
+        for line in lines[-30:]:
+            parts = line.split(",")
+            if len(parts) >= 5 and parts[4] not in ("", "N/D"):
+                rows.append({"date": parts[0], "value": round(float(parts[4]), 3)})
+        if rows:
+            return {"source": "Stooq (dx.f, ICE US Dollar Index futures)", "data": rows, "latest": rows[-1]}
+        errs.append("Stooq: không có dữ liệu")
+    except Exception as ex:
+        errs.append(f"Stooq: {ex}")
+    raise RuntimeError("; ".join(errs))
+
+
 def fetch_macro(errors: list) -> dict:
     out = {"source": "FRED (St. Louis Fed) – fred.stlouisfed.org", "series": {}}
     for key, sid in FRED_SERIES.items():
@@ -470,6 +501,13 @@ def fetch_macro(errors: list) -> dict:
             if prev:
                 yoy.append({"date": x["date"], "value": round((x["value"] / prev - 1) * 100, 2)})
         out["series"]["inflation_yoy_pct"] = {"id": "CPIAUCSL (YoY)", "data": yoy, "latest": yoy[-1] if yoy else None}
+    # DXY thật (ICE) từ Yahoo/Stooq
+    try:
+        out["series"]["dxy_ice"] = fetch_dxy()
+    except Exception as ex:
+        errors.append({"source": "DXY (Yahoo/Stooq)", "error": str(ex)})
+        out["series"]["dxy_ice"] = {"error": str(ex)}
+
     # Tổng nợ công (nghìn tỷ USD) tính sẵn từ triệu USD
     debt = out["series"].get("public_debt_million_usd", {}).get("data")
     if debt:
