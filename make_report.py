@@ -82,15 +82,11 @@ def section_gold(d: dict) -> list[str]:
     else:
         out.append(f"**Giá vàng Phú Quý** — cập nhật lúc {ph.get('updated_at') or 'không rõ'}")
         out.append("")
-        out.append("| Sản phẩm | Đơn vị | Mua vào | Bán ra |")
-        out.append("|---|---|---:|---:|")
+        out.append("| Sản phẩm | Mua vào /chỉ | Bán ra /chỉ | Mua vào /lượng | Bán ra /lượng |")
+        out.append("|---|---:|---:|---:|---:|")
         for it in ph["items"]:
-            out.append(f"| {it['name']} | VNĐ/chỉ | {num(it['buy_vnd_chi'])} | {num(it['sell_vnd_chi'])} |")
-        out.append("")
-        out.append("| Sản phẩm | Đơn vị | Mua vào | Bán ra |")
-        out.append("|---|---|---:|---:|")
-        for it in ph["items"]:
-            out.append(f"| {it['name']} | VNĐ/lượng | {num(it['buy_vnd_luong'])} | {num(it['sell_vnd_luong'])} |")
+            out.append(f"| {it['name']} | {num(it['buy_vnd_chi'])} | {num(it['sell_vnd_chi'])} | "
+                       f"{num(it['buy_vnd_luong'])} | {num(it['sell_vnd_luong'])} |")
     out.append("")
     out.append("**Giá vàng thế giới**")
     out.append("")
