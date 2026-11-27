@@ -431,6 +431,7 @@ FRED_SERIES = {
     "m2_billion_usd": "M2SL",        # tỷ USD, hàng tháng
     "unemployment_pct": "UNRATE",    # %, hàng tháng
     "cpi_index": "CPIAUCSL",         # chỉ số, hàng tháng
+    "public_debt_million_usd": "GFDEBTN",  # tổng nợ công liên bang, triệu USD, hàng quý
 }
 MACRO_FROM = "2021-01-01"  # chỉ giữ từ năm 2021 để giảm dữ liệu
 
@@ -467,6 +468,12 @@ def fetch_macro(errors: list) -> dict:
             if prev:
                 yoy.append({"date": x["date"], "value": round((x["value"] / prev - 1) * 100, 2)})
         out["series"]["inflation_yoy_pct"] = {"id": "CPIAUCSL (YoY)", "data": yoy, "latest": yoy[-1] if yoy else None}
+    # Tổng nợ công (nghìn tỷ USD) tính sẵn từ triệu USD
+    debt = out["series"].get("public_debt_million_usd", {}).get("data")
+    if debt:
+        conv = [{"date": x["date"], "value": round(x["value"] / 1_000_000, 3)} for x in debt]
+        out["series"]["public_debt_trillion_usd"] = {"id": "GFDEBTN (nghìn tỷ USD)", "data": conv,
+                                                     "latest": conv[-1]}
     return out
 
 

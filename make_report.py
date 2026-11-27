@@ -44,31 +44,35 @@ def market_line(m: dict) -> str:
     return "- Trạng thái: thị trường mở cửa hôm nay."
 
 
-def macro_block(d: dict) -> list[str]:
+def section_macro(d: dict) -> list[str]:
+    out = ["## 1) Vĩ mô Hoa Kỳ (nguồn FRED)"]
     m = (d.get("macro") or {}).get("series", {})
     if not m:
-        return []
+        out.append("Không có dữ liệu vĩ mô (lỗi nguồn FRED).")
+        return out
     rows = [
-        ("Chỉ số USD (DTWEXBGS, FRED)", "dollar_broad_index", 2),
-        ("Cung tiền M2 (tỷ USD)", "m2_billion_usd", 1),
-        ("Tỷ lệ thất nghiệp (%)", "unemployment_pct", 1),
-        ("Lạm phát CPI so cùng kỳ (%)", "inflation_yoy_pct", 2),
+        ("Chỉ số USD (DTWEXBGS, rổ thương mại rộng – không phải DXY của ICE)", "dollar_broad_index", "", 2),
+        ("Tỷ lệ thất nghiệp (%)", "unemployment_pct", "%", 1),
+        ("Lạm phát CPI so cùng kỳ (%)", "inflation_yoy_pct", "%", 2),
+        ("Cung tiền M2 (tỷ USD)", "m2_billion_usd", "tỷ USD", 1),
+        ("Tổng nợ công liên bang (nghìn tỷ USD)", "public_debt_trillion_usd", "nghìn tỷ USD", 3),
     ]
-    out = ["**Vĩ mô Hoa Kỳ (nguồn FRED)**", "", "| Chỉ tiêu | Giá trị | Ngày |", "|---|---:|---|"]
-    for label, key, dec in rows:
+    out.append("| Chỉ tiêu | Giá trị mới nhất | Kỳ dữ liệu |")
+    out.append("|---|---:|---|")
+    for label, key, unit, dec in rows:
         lt = (m.get(key) or {}).get("latest")
         if not lt:
             out.append(f"| {label} | Không có dữ liệu | |")
         else:
-            out.append(f"| {label} | {num(lt['value'], dec)} | {lt['date']} |")
+            val = num(lt["value"], dec) + (f" {unit}" if unit and unit != "%" else ("%" if unit == "%" else ""))
+            out.append(f"| {label} | {val} | {lt['date']} |")
     out.append("")
-    out.append("Biểu đồ đính kèm: `chart.png`. Lưu ý: DTWEXBGS là chỉ số USD của FRED, không phải DXY của ICE.")
-    out.append("")
+    out.append("Biểu đồ: `chart.png` (đính kèm khi gửi).")
     return out
 
 
 def section_vn30(d: dict) -> list[str]:
-    out = ["## 1) Chứng khoán VN30"]
+    out = ["## 2) Chứng khoán VN30"]
     out.append(market_line(d["market"]) if d.get("market") else "Không có dữ liệu thị trường")
     v = d.get("vn30") or {}
     if "error" in v:
@@ -97,7 +101,7 @@ def section_vn30(d: dict) -> list[str]:
 
 
 def section_gold(d: dict) -> list[str]:
-    out = ["## 2) Vàng"]
+    out = ["## 3) Vàng"]
     g = d.get("gold") or {}
     ph = g.get("phuquy") or {}
     if "error" in ph or not ph.get("items"):
@@ -130,7 +134,7 @@ def section_gold(d: dict) -> list[str]:
 
 
 def section_silver(d: dict) -> list[str]:
-    out = ["## 3) Bạc"]
+    out = ["## 4) Bạc"]
     s = d.get("silver") or {}
     dm = s.get("domestic")
     if not dm or "error" in dm:
@@ -158,7 +162,7 @@ def section_silver(d: dict) -> list[str]:
 
 
 def section_crypto(d: dict) -> list[str]:
-    out = ["## 4) Crypto"]
+    out = ["## 5) Crypto"]
     c = d.get("crypto") or {}
     if "error" in c or not c.get("coins"):
         out.append(f"Không có dữ liệu crypto (lỗi nguồn: {c.get('error', 'không rõ')})")
@@ -175,7 +179,7 @@ def section_crypto(d: dict) -> list[str]:
 
 
 def section_comment(d: dict) -> list[str]:
-    out = ["## 5) Nhận xét"]
+    out = ["## 6) Nhận xét"]
     v = d.get("vn30") or {}
     lines = []
     if v.get("stocks") and v.get("index_vn30", {}).get("change_pct") is not None:
@@ -209,10 +213,8 @@ def main() -> None:
     d = json.loads(DATA_FILE.read_text(encoding="utf-8"))
     head = f"# Báo cáo thị trường – {d['generated_at'][:16].replace('T', ' ')}"
     parts = [head, ""]
-    for fn in (section_vn30, section_gold, section_silver, section_crypto, section_comment):
+    for fn in (section_macro, section_vn30, section_gold, section_silver, section_crypto, section_comment):
         parts.extend(fn(d))
-        if fn is section_vn30:
-            parts.extend(macro_block(d))
         parts.append("")
     REPORT_FILE.write_text("\n".join(parts).rstrip() + "\n", encoding="utf-8")
     print(f"Đã ghi {REPORT_FILE}")
