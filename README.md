@@ -7,6 +7,7 @@ Sinh báo cáo hằng ngày: VN30 (Vietcap), vàng (Phú Quý, XAU), bạc (Phú
 |---|---|
 | `fetch_prices.py` | Lấy dữ liệu, tính quy đổi, ghi `data.json`. Lỗi một nguồn được ghi vào `errors`, script chạy tiếp. |
 | `holidays.json` | Lịch nghỉ giao dịch HOSE 2026–2027, kèm trạng thái `chính thức` / `dự kiến` và nguồn. |
+| `make_report.py` | Tạo `report.md` từ `data.json` (vàng, bạc theo bảng giá Phú Quý). |
 | `send_report.py` | Gửi `report.md` qua Telegram, Zalo Bot, Email (Resend). `--test` gửi tin thử. |
 | `CLAUDE.md` | Mẫu báo cáo tiếng Việt và quy tắc chỉ dùng số trong `data.json`. |
 | `.claude/settings.json` | Chọn model cho Claude Code trong repo. |
@@ -29,6 +30,7 @@ Thiếu biến của kênh nào thì kênh đó bị bỏ qua và được báo 
 ## Chạy
 ```bash
 python3 fetch_prices.py      # tạo data.json
+python3 make_report.py       # tạo report.md
 python3 send_report.py       # gửi report.md
 python3 send_report.py --test
 ```
