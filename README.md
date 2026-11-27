@@ -24,7 +24,6 @@ Sinh báo cáo hằng ngày: vĩ mô và hàng hóa (DXY, dầu – Yahoo), VN30
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Telegram |
 | `ZALO_BOT_TOKEN`, `ZALO_CHAT_ID` | Zalo Bot |
 | `RESEND_API_KEY`, `REPORT_EMAIL` | Email (tuỳ chọn `REPORT_FROM`) |
-| `BLS_API_KEY` | Khoá đăng ký BLS (miễn phí), để lấy thất nghiệp và CPI ổn định. Không có thì BLS có thể bị giới hạn số lần gọi trong ngày. |
 
 Thiếu biến của kênh nào thì kênh đó bị bỏ qua và được báo lại.
 
@@ -47,7 +46,6 @@ Liệt kê đầy đủ để cấu hình allowlist:
 - `trading.vietcap.com.vn` – dữ liệu VN30 (rổ, giá, chỉ số) từ Vietcap
 - `query1.finance.yahoo.com` – DXY (DX-Y.NYB) và giá dầu tương lai (CL=F, BZ=F)
 - `stooq.com` – DXY dự phòng (dx.f)
-- `api.bls.gov` – thất nghiệp và CPI (BLS)
 - `api.fiscaldata.treasury.gov` – tổng nợ công (Kho bạc Mỹ)
 - `federalreserve.gov` – M2 (Fed H.6)
 - `pypi.org`, `files.pythonhosted.org` – cài thư viện (`setup.sh`)

@@ -1,13 +1,11 @@
-# Báo cáo thị trường – 2026-11-27 17:11
+# Báo cáo thị trường – 2026-11-27 17:21
 
 ## 1) Vĩ mô và hàng hóa
 | Chỉ tiêu | Giá trị mới nhất | Ngày |
 |---|---:|---|
-| DXY – ICE US Dollar Index (Yahoo Finance) | 103,84 điểm | 2026-11-27 |
-| Tỷ lệ thất nghiệp (BLS) | Không có dữ liệu (lỗi nguồn: BLS: Request could not be serviced, as the daily threshold for total number of requests allocated to the user with registration key  has been reached.) | |
-| Lạm phát CPI so cùng kỳ (BLS) | Không có dữ liệu (lỗi nguồn: BLS: Request could not be serviced, as the daily threshold for total number of requests allocated to the user with registration key  has been reached.) | |
-| Dầu WTI – hợp đồng tương lai NYMEX (Yahoo) | 85,72 USD/thùng | 2026-11-27 |
-| Dầu Brent – hợp đồng tương lai ICE (Yahoo) | 92,26 USD/thùng | 2026-11-27 |
+| DXY – ICE US Dollar Index (Yahoo Finance) | 103,85 điểm | 2026-11-27 |
+| Dầu WTI – hợp đồng tương lai NYMEX (Yahoo) | 85,85 USD/thùng | 2026-11-27 |
+| Dầu Brent – hợp đồng tương lai ICE (Yahoo) | 92,45 USD/thùng | 2026-11-27 |
 | Cung tiền M2, đã điều chỉnh mùa vụ (Fed H.6, tỷ USD) | 23.532,8 tỷ USD | 2026-10-01 |
 | Tổng nợ công Hoa Kỳ (Kho bạc, nghìn tỷ USD, theo quý) | 40,172 nghìn tỷ USD | 2026-09-30 |
 
@@ -54,7 +52,7 @@
 **Top 5 giảm:** SAB (-0,57%), VNM (-0,38%), SSI (+0,00%), MCH (+0,00%), HDB (+0,00%)
 
 ## 3) Vàng
-**Giá vàng Phú Quý** — cập nhật lúc 17:09 27/11/2026
+**Giá vàng Phú Quý** — cập nhật lúc 17:21 27/11/2026
 
 | Sản phẩm | Mua vào /chỉ | Bán ra /chỉ | Mua vào /lượng | Bán ra /lượng |
 |---|---:|---:|---:|---:|
@@ -67,53 +65,47 @@
 
 | Chỉ tiêu | Giá trị |
 |---|---:|
-| XAU (USD/ounce) | 3.669,40 |
-| Quy đổi (VNĐ/chỉ) | 11.515.723 |
-| Quy đổi (VNĐ/lượng) | 115.157.232 |
-| Tỷ giá Vietcombank bán (VNĐ/USD) | 26.030 |
+| XAU (USD/ounce) | 3.670,00 |
+| Quy đổi (VNĐ/chỉ) | Không có dữ liệu |
+| Quy đổi (VNĐ/lượng) | Không có dữ liệu |
+| Tỷ giá Vietcombank bán (VNĐ/USD) | Không có dữ liệu |
 
-- Chênh lệch Phú quý 1 lượng 99.9: 18.242.768 VNĐ/lượng (+15,84%)
-- Chênh lệch Nhẫn tròn Phú Quý 999.9: 18.342.768 VNĐ/lượng (+15,93%)
 
 ## 4) Bạc
 **Giá bạc trong nước — Phú Quý**
 
 | Sản phẩm | Đơn vị | Mua vào | Bán ra |
 |---|---|---:|---:|
-| Bạc miếng Phú Quý 999 | VNĐ/lượng | 1.543.000 | 1.591.000 |
-| Bạc miếng Phú Quý 999 | VNĐ/kg | 41.146.667 | 42.426.667 |
+| Bạc miếng Phú Quý 999 | VNĐ/lượng | 1.545.000 | 1.593.000 |
+| Bạc miếng Phú Quý 999 | VNĐ/kg | 41.200.000 | 42.480.000 |
 
 **Giá bạc thế giới**
 
 | Chỉ tiêu | Giá trị |
 |---|---:|
 | XAG (USD/ounce) | 43,90 |
-| Quy đổi (VNĐ/lượng) | 1.377.719 |
-| Quy đổi (VNĐ/kg) | 36.739.153 |
-
-- Chênh lệch trong nước – thế giới (bán ra): 213.281 VNĐ/lượng (+15,48%)
+| Quy đổi (VNĐ/lượng) | Không có dữ liệu |
+| Quy đổi (VNĐ/kg) | Không có dữ liệu |
 
 ## 5) Crypto
 | Mã | Giá USD | Giá VNĐ | 24h % | 7d % | Vốn hóa USD |
 |---|---:|---:|---:|---:|---:|
-| BTC | 61622 | 1.604.020.660 | +1,19% | -0,29% | 1.239.625.779.127 |
-| ETH | 1727.54 | 44.967.866 | +1,49% | -1,23% | 211.196.969.019 |
-| SOL | 73.48 | 1.912.684 | +3,44% | +1,47% | 43.511.636.586 |
-| SUI | 0.688435 | 17.920 | +3,15% | -0,82% | 2.849.233.470 |
-| NEAR | 3.12 | 81.214 | +1,84% | +3,88% | 4.091.453.824 |
-| AVAX | 6.79 | 176.744 | +2,01% | -1,33% | 3.033.942.235 |
-| BNB | 562.65 | 14.645.780 | +1,69% | -1,42% | 73.990.561.543 |
-| COMP | 18.12 | 471.664 | +1,63% | +2,64% | 181.015.059 |
-| ENA | 0.107052 | 2.787 | +3,79% | +2,46% | 1.445.149.840 |
-| HYPE | 65.77 | 1.711.993 | +7,15% | +1,07% | 15.627.985.727 |
-| RAY | 1.36 | 35.401 | +2,69% | -3,10% | 366.976.011 |
-| QNT | 150.07 | 3.906.322 | +1,34% | +3,65% | 2.183.844.731 |
-| ASTER | 0.508627 | 13.240 | +2,30% | +1,44% | 1.308.475.233 |
-| ONDO | 0.295839 | 7.701 | +3,02% | +1,78% | 1.440.417.802 |
-| ZEC | 752.46 | 19.586.534 | +0,96% | -11,06% | 12.837.692.976 |
+| BTC | 61607 | Không có dữ liệu | +1,32% | -0,29% | 1.239.414.438.582 |
+| ETH | 1726.91 | Không có dữ liệu | +1,53% | -1,23% | 211.126.599.763 |
+| SOL | 73.28 | Không có dữ liệu | +3,26% | +1,47% | 43.396.303.617 |
+| SUI | 0.687164 | Không có dữ liệu | +3,01% | -0,82% | 2.844.200.131 |
+| NEAR | 3.11 | Không có dữ liệu | +1,42% | +3,88% | 4.081.964.021 |
+| AVAX | 6.78 | Không có dữ liệu | +1,97% | -1,33% | 3.030.813.402 |
+| BNB | 562.51 | Không có dữ liệu | +1,74% | -1,42% | 73.976.063.068 |
+| COMP | 18.09 | Không có dữ liệu | +1,53% | +2,64% | 180.904.801 |
+| ENA | 0.106766 | Không có dữ liệu | +3,64% | +2,46% | 1.441.341.011 |
+| HYPE | 65.53 | Không có dữ liệu | +6,88% | +1,07% | 15.572.876.347 |
+| RAY | 1.35 | Không có dữ liệu | +2,50% | -3,10% | 365.664.060 |
+| QNT | 150.15 | Không có dữ liệu | +1,32% | +3,65% | 2.185.550.474 |
+| ASTER | 0.50716 | Không có dữ liệu | +2,08% | +1,44% | 1.304.344.664 |
+| ONDO | 0.295334 | Không có dữ liệu | +2,77% | +1,78% | 1.438.079.381 |
+| ZEC | 749.09 | Không có dữ liệu | +0,78% | -11,06% | 12.782.042.476 |
 
 ## 6) Nhận xét
 - VN30-Index +1,43% trong phiên; trong 30 mã có 25 mã tăng, 3 mã đứng giá, 2 mã giảm. Mức tăng mạnh nhất: BSR +6,87%, GAS +6,62%.
-- Nhẫn tròn Phú Quý 999.9 bán ra cao hơn XAU quy đổi khoảng 15,93%.
-- Bạc trong nước bán ra cao hơn XAG quy đổi khoảng 15,48%.
 - Crypto: ZEC -11,06% trong 7 ngày, mức thấp nhất trong nhóm.
