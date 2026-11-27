@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import time
 import traceback
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -73,10 +74,15 @@ def pct(new, old):
     return round((float(new) - float(old)) / float(old) * 100, 2)
 
 
-def get_json(url, **kw):
-    r = requests.get(url, headers=HEADERS, timeout=TIMEOUT, **kw)
-    r.raise_for_status()
-    return r.json()
+def get_json(url, retries: int = 3, wait: int = 20, **kw):
+    """GET JSON; khi bị giới hạn tần suất (HTTP 429) thì chờ rồi thử lại."""
+    for attempt in range(retries):
+        r = requests.get(url, headers=HEADERS, timeout=TIMEOUT, **kw)
+        if r.status_code == 429 and attempt < retries - 1:
+            time.sleep(wait * (attempt + 1))
+            continue
+        r.raise_for_status()
+        return r.json()
 
 
 # ---------------------------------------------------------------- lịch nghỉ
