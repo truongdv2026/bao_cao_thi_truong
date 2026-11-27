@@ -51,6 +51,7 @@ def section_macro(d: dict) -> list[str]:
         ("DXY – ICE US Dollar Index (Yahoo Finance)", "dxy_ice", 2, "điểm"),
         ("Dầu WTI – hợp đồng tương lai NYMEX (Yahoo)", "wti_futures", 2, "USD/thùng"),
         ("Dầu Brent – hợp đồng tương lai ICE (Yahoo)", "brent_futures", 2, "USD/thùng"),
+        ("Cung tiền M2, đã điều chỉnh mùa vụ (Fed H.6, tỷ USD)", "m2_billion_usd", 1, "tỷ USD"),
     ]
     out.append("| Chỉ tiêu | Giá trị mới nhất | Ngày |")
     out.append("|---|---:|---|")

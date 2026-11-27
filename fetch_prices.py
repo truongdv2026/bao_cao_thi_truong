@@ -456,6 +456,39 @@ def fetch_dxy() -> dict:
     raise RuntimeError("; ".join(errs))
 
 
+MACRO_FROM = "2021-01-01"
+FED_H6_URL = "https://www.federalreserve.gov/releases/h6/current/default.htm"
+MONTHS = {"Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4, "May": 5, "June": 6, "June.": 6, "July": 7,
+          "Aug": 8, "Sept": 9, "Oct": 10, "Nov": 11, "Dec": 12}
+
+
+def fetch_fed_m2() -> dict:
+    """M2 (đã điều chỉnh mùa vụ, tỷ USD) từ bảng Money Stock Measures của Fed H.6."""
+    import html as htmllib
+    r = requests.get(FED_H6_URL, headers=HEADERS, timeout=TIMEOUT)
+    r.raise_for_status()
+    text = r.text
+    i = text.index('id="t1tg1"')
+    t = text[i:text.index("</table>", i)]
+    rows = []
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", t, flags=re.S):
+        cells = [htmllib.unescape(re.sub(r"<[^>]+>", "", c)).strip()
+                 for c in re.findall(r"<(?:th|td)[^>]*>(.*?)</(?:th|td)>", row, flags=re.S)]
+        if len(cells) < 3:
+            continue
+        m = re.match(r"([A-Za-z]+)\.?\s+(\d{4})$", cells[0])
+        if not m or m.group(1) not in MONTHS:
+            continue
+        month = MONTHS[m.group(1)]
+        val = float(cells[2].replace(",", ""))  # cột 2 = M2 (SA)
+        rows.append({"date": f"{m.group(2)}-{month:02d}-01", "value": val})
+    if not rows:
+        raise RuntimeError("Không đọc được bảng M2 trên Fed H.6")
+    rows = [x for x in rows if x["date"] >= MACRO_FROM]
+    return {"source": "Federal Reserve H.6 (federalreserve.gov) – M2 SA, tỷ USD",
+            "data": rows, "latest": rows[-1]}
+
+
 def fetch_macro(errors: list) -> dict:
     out = {"source": "Yahoo Finance", "series": {}}
     try:
@@ -463,6 +496,11 @@ def fetch_macro(errors: list) -> dict:
     except Exception as ex:
         errors.append({"source": "DXY (Yahoo/Stooq)", "error": str(ex)})
         out["series"]["dxy_ice"] = {"error": str(ex)}
+    try:
+        out["series"]["m2_billion_usd"] = fetch_fed_m2()
+    except Exception as ex:
+        errors.append({"source": "M2 (Fed H.6)", "error": str(ex)})
+        out["series"]["m2_billion_usd"] = {"error": str(ex)}
     for key, sym, label in (("wti_futures", "CL=F", "NYMEX WTI"), ("brent_futures", "BZ=F", "ICE Brent")):
         try:
             out["series"][key] = fetch_yahoo_close(sym, label)
