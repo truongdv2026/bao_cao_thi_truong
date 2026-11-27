@@ -226,7 +226,6 @@ def fetch_usd_vcb() -> dict:
 
 # ---------------------------------------------------------------- vàng
 PHUQUY_GOLD_URL = "https://banggia.phuquygroup.vn/"
-BTMC_GOLD_URL = "https://btmc.vn/"  # chưa có trong allowlist; sẽ bổ sung khi có quyền
 
 
 def parse_phuquy_gold(html: str) -> dict:
@@ -303,9 +302,6 @@ def build_gold(rate: float | None, errors: list) -> dict:
     except Exception as ex:
         errors.append({"source": "Vàng Phú Quý", "error": str(ex)})
         out["phuquy"] = {"error": str(ex)}
-
-    # BTMC: chưa có quyền truy cập (btmc.vn bị proxy chặn) -> ghi lỗi, không dừng script
-    out["btmc"] = {"error": "btmc.vn chưa được cấp quyền truy cập (chưa có trong allowlist)"}
 
     usd_oz = None
     try:

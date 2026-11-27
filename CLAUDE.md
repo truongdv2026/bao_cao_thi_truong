@@ -27,7 +27,6 @@ Trong đó `<thứ, ngày>` lấy từ `market.next_trading_day`, và kèm giá 
 
 ## 2) Vàng
 - Phú Quý (`gold.phuquy.items`): từng sản phẩm, mua lẻ / bán lẻ, VNĐ/chỉ và VNĐ/lượng; ghi giờ cập nhật `gold.phuquy.updated_at`
-- BTMC (`gold.btmc`): nếu có `error` thì ghi "Không có dữ liệu BTMC"
 - XAU: USD/ounce; quy đổi VNĐ/chỉ và VNĐ/lượng (tỷ giá Vietcombank: `usd_vcb.sell`)
 - Chênh lệch Phú Quý – thế giới: `premium_phuquy_bar_vs_world` và `premium_phuquy_ring_vs_world` (VNĐ/lượng và %)
 
