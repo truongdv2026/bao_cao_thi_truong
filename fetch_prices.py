@@ -243,6 +243,8 @@ def parse_phuquy_gold(html: str) -> dict:
         name = htmllib.unescape(name_m.group(1)).strip()
         if "SJC" in name.upper():  # không dùng giá SJC theo yêu cầu
             continue
+        if "trang sức" in name.lower() and "999.9" not in name:
+            continue  # chỉ giữ vàng trang sức 999.9, bỏ 999, 99, 98
 
         def num(m):
             if not m:
