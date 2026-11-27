@@ -432,6 +432,8 @@ FRED_SERIES = {
     "unemployment_pct": "UNRATE",    # %, hàng tháng
     "cpi_index": "CPIAUCSL",         # chỉ số, hàng tháng
     "public_debt_million_usd": "GFDEBTN",  # tổng nợ công liên bang, triệu USD, hàng quý
+    "wti_usd_bbl": "DCOILWTICO",     # dầu WTI, USD/thùng, hàng ngày (EIA)
+    "brent_usd_bbl": "DCOILBRENTEU", # dầu Brent, USD/thùng, hàng ngày (EIA)
 }
 MACRO_FROM = "2021-01-01"  # chỉ giữ từ năm 2021 để giảm dữ liệu
 

@@ -56,6 +56,8 @@ def section_macro(d: dict) -> list[str]:
         ("Lạm phát CPI so cùng kỳ (%)", "inflation_yoy_pct", "%", 2),
         ("Cung tiền M2 (tỷ USD)", "m2_billion_usd", "tỷ USD", 1),
         ("Tổng nợ công liên bang (nghìn tỷ USD)", "public_debt_trillion_usd", "nghìn tỷ USD", 3),
+        ("Dầu WTI (USD/thùng)", "wti_usd_bbl", "USD/thùng", 2),
+        ("Dầu Brent (USD/thùng)", "brent_usd_bbl", "USD/thùng", 2),
     ]
     out.append("| Chỉ tiêu | Giá trị mới nhất | Kỳ dữ liệu |")
     out.append("|---|---:|---|")
