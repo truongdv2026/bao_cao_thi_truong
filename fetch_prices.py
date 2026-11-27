@@ -510,6 +510,39 @@ def fetch_public_debt() -> dict:
             "data": rows, "latest": rows[-1]}
 
 
+MTS_TABLE1_URL = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_1"
+MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August",
+               "September", "October", "November", "December"]
+
+
+def fetch_federal_outlays_latest() -> dict:
+    """Chi tiêu liên bang tháng 10/2026 (tỷ USD) từ Kho bạc, MTS bảng 1, dòng line_code 160.
+    CHƯA KIỂM CHỨNG với bảng chính thức. Không dùng cho biểu đồ.
+    """
+    r = requests.get(MTS_TABLE1_URL, params={
+        "format": "json",
+        "filter": "record_date:gte:2026-10-01,record_type_cd:eq:MTH,line_code_nbr:eq:160",
+        "fields": "record_date,classification_desc,current_month_gross_outly_amt,record_fiscal_year",
+        "sort": "-record_date",
+        "page[size]": 50,
+    }, headers=HEADERS, timeout=TIMEOUT)
+    r.raise_for_status()
+    for x in r.json().get("data", []):
+        rd = x["record_date"]
+        y, m = int(rd[:4]), int(rd[5:7])
+        fy = y + 1 if m >= 10 else y
+        if x["classification_desc"] == MONTH_NAMES[m - 1] and x["record_fiscal_year"] == str(fy):
+            return {
+                "month": MONTH_NAMES[m - 1] + f" {y}",
+                "value_billion_usd": round(float(x["current_month_gross_outly_amt"]) / 1e9, 1),
+                "source": "U.S. Treasury, Monthly Treasury Statement bảng 1 (dòng 160)",
+                "status": "chưa kiểm chứng với bảng chính thức",
+                "press_check": "Báo chí: thâm hụt tháng 10/2026 là 404 tỷ USD (Cyprus Mail, Bloomberg); "
+                               "không có số chi tiêu tháng để đối chiếu trực tiếp",
+            }
+    raise RuntimeError("Kho bạc: không tìm thấy chi tiêu tháng 10/2026")
+
+
 def fetch_macro(errors: list) -> dict:
     out = {"source": "Yahoo Finance", "series": {}}
     try:
@@ -517,6 +550,11 @@ def fetch_macro(errors: list) -> dict:
     except Exception as ex:
         errors.append({"source": "DXY (Yahoo/Stooq)", "error": str(ex)})
         out["series"]["dxy_ice"] = {"error": str(ex)}
+    try:
+        out["federal_outlays_note"] = fetch_federal_outlays_latest()
+    except Exception as ex:
+        errors.append({"source": "Chi tiêu liên bang (Kho bạc)", "error": str(ex)})
+        out["federal_outlays_note"] = {"error": str(ex)}
     try:
         out["series"]["public_debt_trillion_usd"] = fetch_public_debt()
     except Exception as ex:

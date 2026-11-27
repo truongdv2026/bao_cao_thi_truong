@@ -69,7 +69,15 @@ def section_macro(d: dict) -> list[str]:
             out.append(f"| {label} | {num(s_['latest']['value'], dec)} {unit} | {s_['latest']['date']} |")
     for label in pending:
         out.append(f"| {label} | Chờ nguồn – sẽ cập nhật khi có nguồn đáng tin | |")
+    note = (d.get("macro") or {}).get("federal_outlays_note") or {}
+    if note.get("value_billion_usd") is not None:
+        out.append(f"| Chi tiêu liên bang tháng 10/2026 (tỷ USD) – chưa kiểm chứng | {num(note['value_billion_usd'], 1)} | 10/2026 |")
+    elif note.get("error"):
+        out.append(f"| Chi tiêu liên bang tháng 10/2026 | Không có dữ liệu (lỗi nguồn: {note['error']}) | |")
     out.append("")
+    if note.get("value_billion_usd") is not None:
+        out.append(f"> Chi tiêu liên bang: nguồn {note['source']}; {note['status']}. {note['press_check']}.")
+        out.append("")
     out.extend(weekly_outlook())
     return out
 
