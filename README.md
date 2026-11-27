@@ -1,6 +1,6 @@
 # Báo cáo thị trường tự động
 
-Sinh báo cáo hằng ngày: VN30, vàng (Phú Quý, BTMC, XAU), bạc (Phú Quý, XAG), crypto (CoinGecko).
+Sinh báo cáo hằng ngày: VN30 (Vietcap), vàng (Phú Quý, BTMC, XAU), bạc (Phú Quý, XAG), crypto (CoinGecko).
 
 ## Thành phần
 | File | Việc |
@@ -10,7 +10,7 @@ Sinh báo cáo hằng ngày: VN30, vàng (Phú Quý, BTMC, XAU), bạc (Phú Qu�
 | `send_report.py` | Gửi `report.md` qua Telegram, Zalo Bot, Email (Resend). `--test` gửi tin thử. |
 | `CLAUDE.md` | Mẫu báo cáo tiếng Việt và quy tắc chỉ dùng số trong `data.json`. |
 | `.claude/settings.json` | Chọn model cho Claude Code trong repo. |
-| `requirements.txt`, `setup.sh` | Cài thư viện Python. |
+| `requirements.txt`, `setup.sh` | Cài thư viện Python (chỉ cần `requests`). |
 
 ## Cài đặt
 ```bash
@@ -42,13 +42,14 @@ Liệt kê đầy đủ để cấu hình allowlist:
 - `api.gold-api.com` – giá XAU, XAG (USD/ounce)
 - `giabac.phuquygroup.vn` – giá bạc Phú Quý
 - `btmc.vn` – giá vàng BTMC (chưa có quyền truy cập, cần thêm vào allowlist)
-- `trading.vietcap.com.vn`, `iq.vietcap.com.vn` – dữ liệu VN30 qua vnstock (nguồn VCI)
+- `trading.vietcap.com.vn` – dữ liệu VN30 (rổ, giá, chỉ số) từ Vietcap
 - `pypi.org`, `files.pythonhosted.org` – cài thư viện (`setup.sh`)
 - `api.telegram.org` – gửi Telegram
 - `bot-api.zaloplatforms.com` – gửi Zalo Bot
 - `api.resend.com` – gửi email
 
 ## Lưu ý
+- VN30 lấy trực tiếp từ API của Vietcap (rổ qua `price/symbols/getByGroup`, giá qua `chart/OHLCChart/gap-chart`). Không dùng vnstock.
 - Giá vàng lấy từ bảng giá Phú Quý (`banggia.phuquygroup.vn`); giá bạc từ `giabac.phuquygroup.vn`. Nếu trang đổi cấu trúc, sửa `parse_phuquy_gold` / `parse_phuquy_silver` và xem lỗi trong `data.json`.
 - BTMC chưa lấy được giá: cần thêm `btmc.vn` vào Allowed domains và viết parser cho trang giá của BTMC.
 - `holidays.json` cần cập nhật khi HOSE công bố lịch chính thức cho các mục `dự kiến`.

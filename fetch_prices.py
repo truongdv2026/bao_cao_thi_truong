@@ -118,39 +118,63 @@ def market_calendar(today: date) -> dict:
     return info
 
 
-# ---------------------------------------------------------------- VN30 (vnstock)
-def fetch_vn30() -> dict:
-    try:
-        from vnstock import Vnstock  # type: ignore
-    except ImportError as e:  # pragma: no cover
-        raise RuntimeError("Chưa cài vnstock (xem requirements.txt)") from e
+# ---------------------------------------------------------------- VN30 (Vietcap)
+VCI_BASE = "https://trading.vietcap.com.vn/api"
+VCI_HEADERS = {
+    # Header mà tài liệu API của Vietcap yêu cầu cho endpoint công khai
+    "Accept": "application/json, text/plain, */*",
+    "Content-Type": "application/json",
+    "Referer": "https://trading.vietcap.com.vn/",
+    "Origin": "https://trading.vietcap.com.vn",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36",
+}
 
-    stock = Vnstock().stock(symbol="VN30", source="VCI")
-    symbols = list(stock.listing.symbols_by_group("VN30"))
 
-    end = now_local().date()
-    start = end - timedelta(days=14)
-    s_iso, e_iso = start.isoformat(), end.isoformat()
+def vci_get(path: str, **params):
+    r = requests.get(f"{VCI_BASE}/{path}", params=params or None, headers=VCI_HEADERS, timeout=TIMEOUT)
+    r.raise_for_status()
+    return r.json()
 
+
+def vci_daily(symbol: str, count_back: int = 10):
+    """Nến ngày của một mã/chỉ số: trả về list (ngày, đóng cửa, khối lượng), cũ -> mới."""
+    payload = {
+        "timeFrame": "ONE_DAY",
+        "symbols": [symbol],
+        "to": int(now_local().timestamp()) + 86400,
+        "countBack": count_back,
+    }
+    r = requests.post(f"{VCI_BASE}/chart/OHLCChart/gap-chart", json=payload,
+                      headers=VCI_HEADERS, timeout=TIMEOUT)
+    r.raise_for_status()
+    data = r.json()
+    if not data or not data[0].get("c"):
+        raise ValueError(f"Vietcap không trả dữ liệu cho {symbol}")
+    d = data[0]
     rows = []
-    for sym in symbols:
+    for t, c, v in zip(d["t"], d["c"], d["v"]):
+        day = datetime.fromtimestamp(int(t), tz=TZ).date().isoformat()
+        rows.append({"date": day, "close": float(c), "volume": int(v)})
+    rows.sort(key=lambda x: x["date"])
+    return rows
+
+
+def fetch_vn30() -> dict:
+    members = [x["symbol"] for x in vci_get("price/symbols/getByGroup", group="VN30")]
+    rows = []
+    for sym in members:
         try:
-            hist = Vnstock().stock(symbol=sym, source="VCI").quote.history(
-                start=s_iso, end=e_iso, interval="1D"
-            )
-            hist = hist.sort_values("time")
+            hist = vci_daily(sym)
             if len(hist) < 2:
                 raise ValueError("không đủ dữ liệu")
-            prev, last = hist.iloc[-2], hist.iloc[-1]
-            ref = float(prev["close"])
-            cur = float(last["close"])
+            prev, last = hist[-2], hist[-1]
             rows.append({
                 "symbol": sym,
-                "reference_price": r2(ref),
-                "current_price": r2(cur),
-                "change_pct": pct(cur, ref),
-                "volume": int(last["volume"]),
-                "date": str(last["time"])[:10],
+                "reference_price": r2(prev["close"]),
+                "current_price": r2(last["close"]),
+                "change_pct": pct(last["close"], prev["close"]),
+                "volume": last["volume"],
+                "date": last["date"],
             })
         except Exception as ex:  # một mã lỗi không làm dừng cả rổ
             rows.append({"symbol": sym, "error": str(ex)})
@@ -158,24 +182,21 @@ def fetch_vn30() -> dict:
     ok = [r for r in rows if "error" not in r]
     ok_sorted = sorted(ok, key=lambda r: r["change_pct"], reverse=True)
 
-    idx = {}
     try:
-        h = Vnstock().stock(symbol="VN30", source="VCI").quote.history(
-            start=s_iso, end=e_iso, interval="1D"
-        ).sort_values("time")
-        prev, last = h.iloc[-2], h.iloc[-1]
+        hist = vci_daily("VN30", count_back=10)
+        prev, last = hist[-2], hist[-1]
         idx = {
             "previous_close": r2(prev["close"]),
             "current": r2(last["close"]),
             "change_pct": pct(last["close"], prev["close"]),
-            "date": str(last["time"])[:10],
+            "date": last["date"],
         }
     except Exception as ex:
         idx = {"error": str(ex)}
 
     return {
-        "source": "vnstock (VCI)",
-        "constituents_count": len(symbols),
+        "source": "Vietcap (trading.vietcap.com.vn)",
+        "constituents_count": len(members),
         "index_vn30": idx,
         "stocks": rows,
         "top_gainers": ok_sorted[:5],
@@ -429,7 +450,7 @@ def main() -> int:
     try:
         result["vn30"] = fetch_vn30()
     except Exception as ex:
-        errors.append({"source": "VN30 (vnstock)", "error": str(ex), "trace": traceback.format_exc(limit=1)})
+        errors.append({"source": "VN30 (Vietcap)", "error": str(ex), "trace": traceback.format_exc(limit=1)})
         result["vn30"] = {"error": str(ex)}
 
     rate = None
