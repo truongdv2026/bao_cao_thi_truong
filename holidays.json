@@ -1,0 +1,72 @@
+{
+  "exchange": "HOSE – Sở Giao dịch Chứng khoán TP.HCM",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "description": "Các ngày làm việc (thứ Hai – thứ Sáu) HOSE KHÔNG tổ chức giao dịch. Thứ Bảy, Chủ nhật luôn nghỉ nên không liệt kê, kể cả thứ Bảy làm bù của khối hành chính (HOSE không giao dịch bù).",
+  "status_legend": {
+    "chính thức": "Đã có thông báo của HOSE (hoặc báo chí dẫn thông báo của HOSE).",
+    "dự kiến": "Chưa thấy thông báo nghỉ giao dịch của HOSE; suy ra từ lịch nghỉ của Bộ Nội vụ / Bộ luật Lao động. Cần kiểm tra lại khi HOSE công bố."
+  },
+  "last_reviewed": "2026-11-27",
+  "holidays": [
+    {
+      "date": "2026-01-01",
+      "name": "Tết Dương lịch 2026",
+      "status": "chính thức",
+      "source": "HOSE – thông báo lịch nghỉ Tết Dương lịch 2026 (dẫn theo thitruongtaichinhtiente.vn/lich-nghi-giao-dich-chung-khoan-tet-duong-lich-2026-75790.html)"
+    },
+    {
+      "date": "2026-01-02",
+      "name": "Tết Dương lịch 2026 (ngày hoán đổi)",
+      "status": "chính thức",
+      "source": "HOSE – thông báo lịch nghỉ Tết Dương lịch 2026 (dẫn theo thitruongtaichinhtiente.vn/lich-nghi-giao-dich-chung-khoan-tet-duong-lich-2026-75790.html)"
+    },
+    { "date": "2026-02-16", "name": "Tết Nguyên đán Bính Ngọ 2026", "status": "chính thức", "source": "HOSE – thông báo lịch nghỉ Tết Nguyên đán Bính Ngọ (dẫn theo thitruongtaichinhtiente.vn/lich-nghi-giao-dich-chung-khoan-tet-nguyen-dan-binh-ngo-2026-77799.html)" },
+    { "date": "2026-02-17", "name": "Tết Nguyên đán Bính Ngọ 2026", "status": "chính thức", "source": "HOSE – thông báo lịch nghỉ Tết Nguyên đán Bính Ngọ (dẫn theo thitruongtaichinhtiente.vn/lich-nghi-giao-dich-chung-khoan-tet-nguyen-dan-binh-ngo-2026-77799.html)" },
+    { "date": "2026-02-18", "name": "Tết Nguyên đán Bính Ngọ 2026", "status": "chính thức", "source": "HOSE – thông báo lịch nghỉ Tết Nguyên đán Bính Ngọ (dẫn theo thitruongtaichinhtiente.vn/lich-nghi-giao-dich-chung-khoan-tet-nguyen-dan-binh-ngo-2026-77799.html)" },
+    { "date": "2026-02-19", "name": "Tết Nguyên đán Bính Ngọ 2026", "status": "chính thức", "source": "HOSE – thông báo lịch nghỉ Tết Nguyên đán Bính Ngọ (dẫn theo thitruongtaichinhtiente.vn/lich-nghi-giao-dich-chung-khoan-tet-nguyen-dan-binh-ngo-2026-77799.html)" },
+    { "date": "2026-02-20", "name": "Tết Nguyên đán Bính Ngọ 2026", "status": "chính thức", "source": "HOSE – thông báo lịch nghỉ Tết Nguyên đán Bính Ngọ (dẫn theo thitruongtaichinhtiente.vn/lich-nghi-giao-dich-chung-khoan-tet-nguyen-dan-binh-ngo-2026-77799.html)" },
+    {
+      "date": "2026-04-27",
+      "name": "Giỗ Tổ Hùng Vương (nghỉ bù cho Chủ nhật 26/4/2026)",
+      "status": "chính thức",
+      "source": "HOSE – thông báo lịch nghỉ Giỗ Tổ Hùng Vương, 30/4, 1/5/2026 (dẫn theo thuvienphapluat.vn/hoi-dap-phap-luat/san-hose-khi-nao-nghi-gio-to-hung-vuong-2026-138084516.html)"
+    },
+    {
+      "date": "2026-04-30",
+      "name": "Ngày Giải phóng miền Nam, thống nhất đất nước",
+      "status": "chính thức",
+      "source": "HOSE – thông báo lịch nghỉ Giỗ Tổ Hùng Vương, 30/4, 1/5/2026 (dẫn theo thuvienphapluat.vn/hoi-dap-phap-luat/san-hose-nghi-le-30-4-1-5-nam-2026-tu-ngay-nao-138085279.html)"
+    },
+    {
+      "date": "2026-05-01",
+      "name": "Ngày Quốc tế Lao động",
+      "status": "chính thức",
+      "source": "HOSE – thông báo lịch nghỉ Giỗ Tổ Hùng Vương, 30/4, 1/5/2026 (dẫn theo thuvienphapluat.vn/hoi-dap-phap-luat/san-hose-nghi-le-30-4-1-5-nam-2026-tu-ngay-nao-138085279.html)"
+    },
+    { "date": "2026-09-02", "name": "Quốc khánh 2/9 (dự kiến – nghỉ 2/9 là Thứ Tư; chưa xác nhận các ngày liền kề)", "status": "dự kiến", "source": "Chưa có thông báo nghỉ giao dịch chi tiết của HOSE trong kết quả tìm kiếm; nguồn doanhnhan.baophapluat.vn chỉ xác nhận HOSE không giao dịch bù thứ Bảy 22/8/2026. Cần đối chiếu hsx.vn." },
+    { "date": "2026-09-01", "name": "Quốc khánh 2/9 (dự kiến)", "status": "dự kiến", "source": "Chưa xác nhận; cần đối chiếu thông báo HOSE trên hsx.vn." },
+    {
+      "date": "2026-11-24",
+      "name": "Ngày Văn hóa Việt Nam",
+      "status": "dự kiến",
+      "source": "Lịch nghỉ Ngày Văn hóa Việt Nam 2026 của khối hành chính (vietnamplus.vn/chot-lich-nghi-dip-ngay-van-hoa-viet-nam-2026-tet-nguyen-dan-va-quoc-khanh-nam-2027-post1139707.vnp); chưa tìm thấy thông báo nghỉ giao dịch của HOSE – cần xác minh."
+    },
+
+    { "date": "2027-01-01", "name": "Tết Dương lịch 2027", "status": "dự kiến", "source": "Bộ luật Lao động 2019, Điều 112 (nghỉ 01/01). Chưa có thông báo của HOSE." },
+
+    { "date": "2027-02-04", "name": "Tết Nguyên đán Đinh Mùi 2027", "status": "dự kiến", "source": "Thông báo 11483/TB-BNV ngày 09/10/2026 của Bộ Nội vụ: khối hành chính nghỉ 04/02 – 10/02/2027 (cafef.vn/bo-noi-vu-thong-bao-lich-nghi-tet-nguyen-dan-dinh-mui-2027-188261010092338947.chn). Chưa có thông báo của HOSE." },
+    { "date": "2027-02-05", "name": "Tết Nguyên đán Đinh Mùi 2027", "status": "dự kiến", "source": "Thông báo 11483/TB-BNV ngày 09/10/2026 của Bộ Nội vụ. Chưa có thông báo của HOSE." },
+    { "date": "2027-02-08", "name": "Tết Nguyên đán Đinh Mùi 2027", "status": "dự kiến", "source": "Thông báo 11483/TB-BNV ngày 09/10/2026 của Bộ Nội vụ. Chưa có thông báo của HOSE." },
+    { "date": "2027-02-09", "name": "Tết Nguyên đán Đinh Mùi 2027", "status": "dự kiến", "source": "Thông báo 11483/TB-BNV ngày 09/10/2026 của Bộ Nội vụ. Chưa có thông báo của HOSE." },
+    { "date": "2027-02-10", "name": "Tết Nguyên đán Đinh Mùi 2027", "status": "dự kiến", "source": "Thông báo 11483/TB-BNV ngày 09/10/2026 của Bộ Nội vụ. Chưa có thông báo của HOSE." },
+
+    { "date": "2027-04-16", "name": "Giỗ Tổ Hùng Vương (10/3 Âm lịch)", "status": "dự kiến", "source": "Bộ luật Lao động 2019, Điều 112; 10/3 Đinh Mùi = thứ Sáu 16/4/2027. Chưa có thông báo của HOSE." },
+    { "date": "2027-04-30", "name": "Ngày Giải phóng miền Nam, thống nhất đất nước", "status": "dự kiến", "source": "Bộ luật Lao động 2019, Điều 112. Chưa có thông báo của HOSE." },
+    { "date": "2027-05-03", "name": "Ngày Quốc tế Lao động (nghỉ bù cho thứ Bảy 1/5/2027)", "status": "dự kiến", "source": "Bộ luật Lao động 2019, Điều 111–112 (nghỉ bù khi ngày lễ trùng ngày nghỉ hằng tuần). Chưa có thông báo của HOSE." },
+
+    { "date": "2027-09-02", "name": "Quốc khánh 2/9", "status": "dự kiến", "source": "Lịch nghỉ Quốc khánh 2027 của Bộ Nội vụ: khối hành chính nghỉ 02/9 – 05/9/2027 (vietnamplus.vn/chot-lich-nghi-dip-ngay-van-hoa-viet-nam-2026-tet-nguyen-dan-va-quoc-khanh-nam-2027-post1139707.vnp). Chưa có thông báo của HOSE." },
+    { "date": "2027-09-03", "name": "Quốc khánh 2/9 (ngày liền kề)", "status": "dự kiến", "source": "Lịch nghỉ Quốc khánh 2027 của Bộ Nội vụ (vietnamplus.vn, như trên). Chưa có thông báo của HOSE." },
+
+    { "date": "2027-11-24", "name": "Ngày Văn hóa Việt Nam", "status": "dự kiến", "source": "Suy ra từ lịch nghỉ Ngày Văn hóa Việt Nam năm 2026; chưa có thông báo của Bộ Nội vụ hay HOSE cho năm 2027 – cần xác minh." }
+  ]
+}

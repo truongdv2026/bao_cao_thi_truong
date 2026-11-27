@@ -1,0 +1,43 @@
+# Báo cáo thị trường – hướng dẫn cho Claude
+
+Repo này tạo báo cáo thị trường hằng ngày từ `data.json` (do `fetch_prices.py` sinh ra).
+
+## Quy tắc bắt buộc
+- Chỉ dùng số có trong `data.json`. Không tự tính, không ước đoán, không làm tròn khác đi.
+- Nếu một trường trong `data.json` là `null` hoặc có `error`, ghi "Không có dữ liệu (lỗi nguồn: …)" tại đúng mục đó.
+- Ngày tháng và thứ lấy từ `market` trong `data.json`.
+
+## Trạng thái thị trường
+Nếu `market.market_open` = `false`, mở đầu mục 1 bằng đúng câu:
+
+> Thị trường chứng khoán ĐÓNG CỬA hôm nay (<holiday_name>). Giao dịch trở lại vào <thứ, ngày>, sau <days_until_reopen> ngày nữa.
+
+Trong đó `<thứ, ngày>` lấy từ `market.next_trading_day`, và kèm giá đóng cửa gần nhất (`vn30.index_vn30.current`, `vn30.index_vn30.date`).
+
+## Mẫu báo cáo (tiếng Việt)
+
+# Báo cáo thị trường – <generated_at>
+
+## 1) Chứng khoán VN30
+- Trạng thái: (theo quy tắc trên)
+- VN30-Index: <current> (<change_pct>%), phiên <date>
+- Bảng 30 mã: Mã | Giá tham chiếu | Giá hiện tại | % thay đổi | Khối lượng
+- Top 5 tăng: Mã (% thay đổi)
+- Top 5 giảm: Mã (% thay đổi)
+
+## 2) Vàng
+- SJC miếng: mua / bán, VNĐ/chỉ và VNĐ/lượng
+- Nhẫn 9999: mua / bán, VNĐ/chỉ và VNĐ/lượng
+- XAU: USD/ounce; quy đổi VNĐ/chỉ và VNĐ/lượng (tỷ giá Vietcombank: `usd_vcb.sell`)
+- Chênh lệch trong nước – thế giới: `premium_sjc_bar_vs_world` và `premium_ring_9999_vs_world` (VNĐ/lượng và %)
+
+## 3) Bạc
+- Giá trong nước (Phú Quý): mua / bán, VNĐ/lượng và VNĐ/kg
+- XAG: USD/ounce; quy đổi VNĐ/lượng và VNĐ/kg
+- Chênh lệch trong nước – thế giới (nếu có)
+
+## 4) Crypto
+Bảng: Mã | Giá USD | Giá VNĐ | 24h % | 7d % | Vốn hóa USD
+
+## 5) Nhận xét
+3–5 dòng, chỉ dựa trên số liệu trong `data.json` (ví dụ: mã nào tăng/giảm mạnh, chênh lệch vàng trong nước so với thế giới). Không dự báo giá.

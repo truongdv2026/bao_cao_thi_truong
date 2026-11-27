@@ -1,0 +1,4 @@
+requests>=2.31
+vnstock>=3.2
+pandas>=2.0
+lunardate>=0.2.2
