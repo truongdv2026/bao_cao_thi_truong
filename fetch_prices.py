@@ -423,6 +423,53 @@ def build_crypto(rate: float | None, errors: list) -> dict:
     return {"source": "CoinGecko", "usd_vnd_rate": rate, "coins": coins}
 
 
+# ---------------------------------------------------------------- vĩ mô (FRED)
+FRED_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}"
+FRED_SERIES = {
+    # DTWEXBGS: Trade-weighted US Dollar Index: Broad (FRED). Không phải DXY của ICE.
+    "dollar_broad_index": "DTWEXBGS",
+    "m2_billion_usd": "M2SL",        # tỷ USD, hàng tháng
+    "unemployment_pct": "UNRATE",    # %, hàng tháng
+    "cpi_index": "CPIAUCSL",         # chỉ số, hàng tháng
+}
+MACRO_FROM = "2021-01-01"  # chỉ giữ từ năm 2021 để giảm dữ liệu
+
+
+def fetch_fred(series_id: str) -> list[dict]:
+    r = requests.get(FRED_CSV_URL.format(sid=series_id), headers=HEADERS, timeout=TIMEOUT)
+    r.raise_for_status()
+    rows = []
+    for line in r.text.strip().splitlines()[1:]:
+        d, v = line.split(",", 1)
+        if v in ("", "."):
+            continue
+        rows.append({"date": d, "value": float(v)})
+    return rows
+
+
+def fetch_macro(errors: list) -> dict:
+    out = {"source": "FRED (St. Louis Fed) – fred.stlouisfed.org", "series": {}}
+    for key, sid in FRED_SERIES.items():
+        try:
+            rows = [x for x in fetch_fred(sid) if x["date"] >= MACRO_FROM]
+            out["series"][key] = {"id": sid, "data": rows, "latest": rows[-1] if rows else None}
+        except Exception as ex:
+            errors.append({"source": f"FRED {sid}", "error": str(ex)})
+            out["series"][key] = {"id": sid, "error": str(ex)}
+    # Lạm phát YoY (%) từ CPI, tính trong script theo đúng công thức
+    cpi = out["series"].get("cpi_index", {}).get("data")
+    if cpi:
+        by_month = {x["date"][:7]: x["value"] for x in cpi}
+        yoy = []
+        for x in cpi:
+            y, m = x["date"][:4], x["date"][5:7]
+            prev = by_month.get(f"{int(y) - 1}-{m}")
+            if prev:
+                yoy.append({"date": x["date"], "value": round((x["value"] / prev - 1) * 100, 2)})
+        out["series"]["inflation_yoy_pct"] = {"id": "CPIAUCSL (YoY)", "data": yoy, "latest": yoy[-1] if yoy else None}
+    return out
+
+
 # ---------------------------------------------------------------- main
 def main() -> int:
     now = now_local()
@@ -437,6 +484,7 @@ def main() -> int:
         "gold": None,
         "silver": None,
         "crypto": None,
+        "macro": None,
         "errors": errors,
     }
 
@@ -462,6 +510,7 @@ def main() -> int:
     result["gold"] = build_gold(rate, errors)
     result["silver"] = build_silver(rate, errors)
     result["crypto"] = build_crypto(rate, errors)
+    result["macro"] = fetch_macro(errors)
 
     OUT_FILE.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Đã ghi {OUT_FILE} (lỗi: {len(errors)})")

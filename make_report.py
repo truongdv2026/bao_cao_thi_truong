@@ -44,6 +44,29 @@ def market_line(m: dict) -> str:
     return "- Trạng thái: thị trường mở cửa hôm nay."
 
 
+def macro_block(d: dict) -> list[str]:
+    m = (d.get("macro") or {}).get("series", {})
+    if not m:
+        return []
+    rows = [
+        ("Chỉ số USD (DTWEXBGS, FRED)", "dollar_broad_index", 2),
+        ("Cung tiền M2 (tỷ USD)", "m2_billion_usd", 1),
+        ("Tỷ lệ thất nghiệp (%)", "unemployment_pct", 1),
+        ("Lạm phát CPI so cùng kỳ (%)", "inflation_yoy_pct", 2),
+    ]
+    out = ["**Vĩ mô Hoa Kỳ (nguồn FRED)**", "", "| Chỉ tiêu | Giá trị | Ngày |", "|---|---:|---|"]
+    for label, key, dec in rows:
+        lt = (m.get(key) or {}).get("latest")
+        if not lt:
+            out.append(f"| {label} | Không có dữ liệu | |")
+        else:
+            out.append(f"| {label} | {num(lt['value'], dec)} | {lt['date']} |")
+    out.append("")
+    out.append("Biểu đồ đính kèm: `chart.png`. Lưu ý: DTWEXBGS là chỉ số USD của FRED, không phải DXY của ICE.")
+    out.append("")
+    return out
+
+
 def section_vn30(d: dict) -> list[str]:
     out = ["## 1) Chứng khoán VN30"]
     out.append(market_line(d["market"]) if d.get("market") else "Không có dữ liệu thị trường")
@@ -188,6 +211,8 @@ def main() -> None:
     parts = [head, ""]
     for fn in (section_vn30, section_gold, section_silver, section_crypto, section_comment):
         parts.extend(fn(d))
+        if fn is section_vn30:
+            parts.extend(macro_block(d))
         parts.append("")
     REPORT_FILE.write_text("\n".join(parts).rstrip() + "\n", encoding="utf-8")
     print(f"Đã ghi {REPORT_FILE}")
