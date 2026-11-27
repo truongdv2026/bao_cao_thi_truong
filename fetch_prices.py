@@ -424,9 +424,9 @@ def build_crypto(rate: float | None, errors: list) -> dict:
 
 
 # ---------------------------------------------------------------- vĩ mô (Yahoo Finance)
-def fetch_yahoo_close(symbol: str, label: str) -> dict:
+def fetch_yahoo_close(symbol: str, label: str, rng: str = "1mo") -> dict:
     d = get_json(f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}",
-                 params={"range": "1mo", "interval": "1d"})
+                 params={"range": rng, "interval": "1d"})
     res = d["chart"]["result"][0]
     rows = [{"date": datetime.fromtimestamp(t, tz=TZ).date().isoformat(), "value": round(float(c), 3)}
             for t, c in zip(res["timestamp"], res["indicators"]["quote"][0]["close"]) if c is not None]
@@ -437,7 +437,7 @@ def fetch_dxy() -> dict:
     """DXY (ICE US Dollar Index). Ưu tiên Yahoo (DX-Y.NYB), dự phòng Stooq (dx.f)."""
     errs = []
     try:
-        return fetch_yahoo_close("DX-Y.NYB", "ICE US Dollar Index")
+        return fetch_yahoo_close("DX-Y.NYB", "ICE US Dollar Index", rng="2y")
     except Exception as ex:
         errs.append(f"Yahoo: {ex}")
     try:

@@ -24,6 +24,7 @@ import requests
 
 BASE_DIR = Path(__file__).resolve().parent
 REPORT_FILE = BASE_DIR / "report.md"
+CHARTS = [BASE_DIR / "chart_combined.png", BASE_DIR / "chart_panels.png"]
 TIMEOUT = 30
 ZALO_MAX = 2000
 HEADERS = {"User-Agent": "market-report-bot/1.0"}
@@ -46,6 +47,14 @@ def send_telegram(text: str, summary: str, test: bool) -> str:
     }, timeout=TIMEOUT)
     if r.status_code != 200 or not r.json().get("ok"):
         return f"LỖI Telegram sendMessage: HTTP {r.status_code}"
+    if not test:
+        for chart in CHARTS:
+            if chart.exists():
+                with chart.open("rb") as f:
+                    r = requests.post(f"{base}/sendPhoto", data={"chat_id": chat, "caption": chart.stem},
+                                      files={"photo": (chart.name, f, "image/png")}, timeout=TIMEOUT)
+                if r.status_code != 200 or not r.json().get("ok"):
+                    return f"LỖI Telegram sendPhoto ({chart.name}): HTTP {r.status_code}"
     if not test and REPORT_FILE.exists():
         with REPORT_FILE.open("rb") as f:
             r = requests.post(f"{base}/sendDocument", data={"chat_id": chat},
@@ -163,6 +172,12 @@ def send_email(md: str, test: bool) -> str:
             "filename": "report.md",
             "content": base64.b64encode(REPORT_FILE.read_bytes()).decode("ascii"),
         }]
+        for chart in CHARTS:
+            if chart.exists():
+                payload["attachments"].append({
+                    "filename": chart.name,
+                    "content": base64.b64encode(chart.read_bytes()).decode("ascii"),
+                })
     r = requests.post(
         "https://api.resend.com/emails",
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", **HEADERS},
