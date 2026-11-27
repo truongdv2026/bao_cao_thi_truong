@@ -49,9 +49,12 @@ def section_macro(d: dict) -> list[str]:
     m = (d.get("macro") or {}).get("series", {})
     rows = [
         ("DXY – ICE US Dollar Index (Yahoo Finance)", "dxy_ice", 2, "điểm"),
+        ("Tỷ lệ thất nghiệp (BLS)", "unemployment_pct", 1, "%"),
+        ("Lạm phát CPI so cùng kỳ (BLS)", "inflation_yoy_pct", 2, "%"),
         ("Dầu WTI – hợp đồng tương lai NYMEX (Yahoo)", "wti_futures", 2, "USD/thùng"),
         ("Dầu Brent – hợp đồng tương lai ICE (Yahoo)", "brent_futures", 2, "USD/thùng"),
         ("Cung tiền M2, đã điều chỉnh mùa vụ (Fed H.6, tỷ USD)", "m2_billion_usd", 1, "tỷ USD"),
+        ("Tổng nợ công Hoa Kỳ (Kho bạc, nghìn tỷ USD, theo quý)", "public_debt_trillion_usd", 3, "nghìn tỷ USD"),
     ]
     out.append("| Chỉ tiêu | Giá trị mới nhất | Ngày |")
     out.append("|---|---:|---|")

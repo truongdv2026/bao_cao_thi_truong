@@ -9,6 +9,7 @@ Script không chứa token/API key; chỉ đọc biến môi trường nếu c�
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import time
@@ -489,6 +490,64 @@ def fetch_fed_m2() -> dict:
             "data": rows, "latest": rows[-1]}
 
 
+BLS_API_URL = "https://api.bls.gov/publicAPI/v2/timeseries/data/"
+TREASURY_DEBT_URL = ("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/"
+                     "v2/accounting/od/debt_outstanding")
+
+
+def fetch_bls(errors: list) -> dict:
+    """Thất nghiệp (LNS14000000) và CPI (CUUR0000SA0) từ BLS. Dùng BLS_API_KEY nếu có."""
+    key = os.environ.get("BLS_API_KEY", "").strip()
+    payload = {"seriesid": ["LNS14000000", "CUUR0000SA0"],
+               "startyear": str(int(MACRO_FROM[:4]) - 1),
+               "endyear": str(now_local().year)}
+    if key:
+        payload["registrationkey"] = key
+    r = requests.post(BLS_API_URL, json=payload, headers=HEADERS, timeout=TIMEOUT)
+    r.raise_for_status()
+    body = r.json()
+    if body.get("status") != "REQUEST_SUCCEEDED":
+        raise RuntimeError("BLS: " + "; ".join(body.get("message") or ["không rõ"]))
+    series = {x["seriesID"]: x["data"] for x in body["Results"]["series"]}
+
+    def rows_of(sid):
+        out = []
+        for x in series.get(sid, []):
+            if x["period"].startswith("M") and x["period"] != "M13" and x["value"] not in ("", "-"):
+                out.append({"date": f"{x['year']}-{x['period'][1:]}-01", "value": float(x["value"])})
+        return sorted(out, key=lambda z: z["date"])
+
+    unemp = [x for x in rows_of("LNS14000000") if x["date"] >= MACRO_FROM]
+    cpi = rows_of("CUUR0000SA0")
+    by = {x["date"][:7]: x["value"] for x in cpi}
+    yoy = []
+    for x in cpi:
+        prev = by.get(f"{int(x['date'][:4]) - 1}-{x['date'][5:7]}")
+        if prev and x["date"] >= MACRO_FROM:
+            yoy.append({"date": x["date"], "value": round((x["value"] / prev - 1) * 100, 2)})
+    return {
+        "unemployment": {"source": "BLS LNS14000000", "data": unemp, "latest": unemp[-1] if unemp else None},
+        "cpi_yoy": {"source": "BLS CUUR0000SA0 (CPI-U, không điều chỉnh mùa vụ), YoY tính trong script",
+                    "data": yoy, "latest": yoy[-1] if yoy else None},
+    }
+
+
+def fetch_public_debt() -> dict:
+    """Tổng nợ công (Kho bạc Mỹ, Debt Outstanding), nghìn tỷ USD, theo quý."""
+    r = requests.get(TREASURY_DEBT_URL, params={"format": "json", "sort": "-record_date",
+                                                "page[size]": 40}, headers=HEADERS, timeout=TIMEOUT)
+    r.raise_for_status()
+    rows = []
+    for x in r.json().get("data", []):
+        if x["record_date"] >= MACRO_FROM:
+            rows.append({"date": x["record_date"], "value": round(float(x["debt_outstanding_amt"]) / 1e12, 3)})
+    rows.sort(key=lambda z: z["date"])
+    if not rows:
+        raise RuntimeError("Kho bạc: không có dữ liệu nợ công từ 2021")
+    return {"source": "U.S. Treasury Fiscal Data – Debt Outstanding (nghìn tỷ USD, theo quý)",
+            "data": rows, "latest": rows[-1]}
+
+
 def fetch_macro(errors: list) -> dict:
     out = {"source": "Yahoo Finance", "series": {}}
     try:
@@ -496,6 +555,19 @@ def fetch_macro(errors: list) -> dict:
     except Exception as ex:
         errors.append({"source": "DXY (Yahoo/Stooq)", "error": str(ex)})
         out["series"]["dxy_ice"] = {"error": str(ex)}
+    try:
+        bls = fetch_bls(errors)
+        out["series"]["unemployment_pct"] = bls["unemployment"]
+        out["series"]["inflation_yoy_pct"] = bls["cpi_yoy"]
+    except Exception as ex:
+        errors.append({"source": "BLS (thất nghiệp, CPI)", "error": str(ex)})
+        out["series"]["unemployment_pct"] = {"error": str(ex)}
+        out["series"]["inflation_yoy_pct"] = {"error": str(ex)}
+    try:
+        out["series"]["public_debt_trillion_usd"] = fetch_public_debt()
+    except Exception as ex:
+        errors.append({"source": "Nợ công (Kho bạc Mỹ)", "error": str(ex)})
+        out["series"]["public_debt_trillion_usd"] = {"error": str(ex)}
     try:
         out["series"]["m2_billion_usd"] = fetch_fed_m2()
     except Exception as ex:
