@@ -13,6 +13,7 @@ Dùng --test để gửi một tin thử ngắn tới cả 3 kênh.
 from __future__ import annotations
 
 import argparse
+import base64
 import html
 import os
 import re
@@ -150,15 +151,22 @@ def send_email(md: str, test: bool) -> str:
     if not (key and to):
         return "BỎ QUA Email: thiếu RESEND_API_KEY hoặc REPORT_EMAIL"
     body = "<p>🧪 Tin thử từ market-report</p>" if test else md_to_html(md)
+    payload = {
+        "from": os.environ.get("REPORT_FROM", "Market Report <onboarding@resend.dev>"),
+        "to": [to],
+        "subject": "[TEST] Market report" if test else "Báo cáo thị trường",
+        "html": body,
+    }
+    if not test and REPORT_FILE.exists():
+        # Đính kèm report.md (base64) để người nhận có file gốc
+        payload["attachments"] = [{
+            "filename": "report.md",
+            "content": base64.b64encode(REPORT_FILE.read_bytes()).decode("ascii"),
+        }]
     r = requests.post(
         "https://api.resend.com/emails",
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", **HEADERS},
-        json={
-            "from": os.environ.get("REPORT_FROM", "Market Report <onboarding@resend.dev>"),
-            "to": [to],
-            "subject": "[TEST] Market report" if test else "Báo cáo thị trường",
-            "html": body,
-        },
+        json=payload,
         timeout=TIMEOUT,
     )
     if r.status_code not in (200, 201):
