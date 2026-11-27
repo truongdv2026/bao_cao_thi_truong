@@ -119,7 +119,9 @@ def section_vn30(d: dict) -> list[str]:
     out.append("")
     out.append("**Top 5 tăng:** " + ", ".join(f"{s['symbol']} ({pct(s['change_pct'])})" for s in v["top_gainers"]))
     out.append("")
-    out.append("**Top 5 giảm:** " + ", ".join(f"{s['symbol']} ({pct(s['change_pct'])})" for s in v["top_losers"]))
+    losers = [s for s in v["top_losers"] if s["change_pct"] < 0]
+    out.append("**Top 5 giảm:** " + (", ".join(f"{s['symbol']} ({pct(s['change_pct'])})" for s in losers)
+                                    if losers else "không có mã nào giảm trong phiên"))
     return out
 
 
