@@ -1,6 +1,6 @@
 # Báo cáo thị trường tự động
 
-Sinh báo cáo hằng ngày: VN30 (Vietcap), vàng (Phú Quý, XAU), bạc (Phú Quý, XAG), crypto (CoinGecko).
+Sinh báo cáo hằng ngày: vĩ mô và hàng hóa (DXY, dầu – Yahoo), VN30 (Vietcap), vàng (Phú Quý, XAU), bạc (Phú Quý, XAG), crypto (CoinGecko).
 
 ## Thành phần
 | File | Việc |
@@ -44,6 +44,8 @@ Liệt kê đầy đủ để cấu hình allowlist:
 - `api.gold-api.com` – giá XAU, XAG (USD/ounce)
 - `giabac.phuquygroup.vn` – giá bạc Phú Quý
 - `trading.vietcap.com.vn` – dữ liệu VN30 (rổ, giá, chỉ số) từ Vietcap
+- `query1.finance.yahoo.com` – DXY (DX-Y.NYB) và giá dầu tương lai (CL=F, BZ=F)
+- `stooq.com` – DXY dự phòng (dx.f)
 - `pypi.org`, `files.pythonhosted.org` – cài thư viện (`setup.sh`)
 - `api.telegram.org` – gửi Telegram
 - `bot-api.zaloplatforms.com` – gửi Zalo Bot

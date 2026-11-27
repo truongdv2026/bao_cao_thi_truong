@@ -45,32 +45,22 @@ def market_line(m: dict) -> str:
 
 
 def section_macro(d: dict) -> list[str]:
-    out = ["## 1) Vĩ mô Hoa Kỳ (nguồn FRED)"]
+    out = ["## 1) Vĩ mô và hàng hóa"]
     m = (d.get("macro") or {}).get("series", {})
-    if not m:
-        out.append("Không có dữ liệu vĩ mô (lỗi nguồn FRED).")
-        return out
     rows = [
-        ("DXY – ICE US Dollar Index (Yahoo Finance)", "dxy_ice", "", 2),
-        ("Chỉ số USD rổ thương mại rộng (DTWEXBGS, FRED – khác DXY)", "dollar_broad_index", "", 2),
-        ("Tỷ lệ thất nghiệp (%)", "unemployment_pct", "%", 1),
-        ("Lạm phát CPI so cùng kỳ (%)", "inflation_yoy_pct", "%", 2),
-        ("Cung tiền M2 (tỷ USD)", "m2_billion_usd", "tỷ USD", 1),
-        ("Tổng nợ công liên bang (nghìn tỷ USD)", "public_debt_trillion_usd", "nghìn tỷ USD", 3),
-        ("Dầu WTI (USD/thùng)", "wti_usd_bbl", "USD/thùng", 2),
-        ("Dầu Brent (USD/thùng)", "brent_usd_bbl", "USD/thùng", 2),
+        ("DXY – ICE US Dollar Index (Yahoo Finance)", "dxy_ice", 2, "điểm"),
+        ("Dầu WTI – hợp đồng tương lai NYMEX (Yahoo)", "wti_futures", 2, "USD/thùng"),
+        ("Dầu Brent – hợp đồng tương lai ICE (Yahoo)", "brent_futures", 2, "USD/thùng"),
     ]
-    out.append("| Chỉ tiêu | Giá trị mới nhất | Kỳ dữ liệu |")
+    out.append("| Chỉ tiêu | Giá trị mới nhất | Ngày |")
     out.append("|---|---:|---|")
-    for label, key, unit, dec in rows:
-        lt = (m.get(key) or {}).get("latest")
-        if not lt:
-            out.append(f"| {label} | Không có dữ liệu | |")
+    for label, key, dec, unit in rows:
+        s_ = m.get(key) or {}
+        if not s_.get("latest"):
+            out.append(f"| {label} | {err(s_) or 'Không có dữ liệu'} | |")
         else:
-            val = num(lt["value"], dec) + (f" {unit}" if unit and unit != "%" else ("%" if unit == "%" else ""))
-            out.append(f"| {label} | {val} | {lt['date']} |")
+            out.append(f"| {label} | {num(s_['latest']['value'], dec)} {unit} | {s_['latest']['date']} |")
     out.append("")
-    out.append("Biểu đồ: `chart.png` (đính kèm khi gửi).")
     return out
 
 

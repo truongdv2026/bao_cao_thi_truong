@@ -423,53 +423,28 @@ def build_crypto(rate: float | None, errors: list) -> dict:
     return {"source": "CoinGecko", "usd_vnd_rate": rate, "coins": coins}
 
 
-# ---------------------------------------------------------------- vĩ mô (FRED)
-FRED_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}"
-FRED_SERIES = {
-    # DTWEXBGS: Trade-weighted US Dollar Index: Broad (FRED). Không phải DXY của ICE.
-    "dollar_broad_index": "DTWEXBGS",
-    "m2_billion_usd": "M2SL",        # tỷ USD, hàng tháng
-    "unemployment_pct": "UNRATE",    # %, hàng tháng
-    "cpi_index": "CPIAUCSL",         # chỉ số, hàng tháng
-    "public_debt_million_usd": "GFDEBTN",  # tổng nợ công liên bang, triệu USD, hàng quý
-    "wti_usd_bbl": "DCOILWTICO",     # dầu WTI, USD/thùng, hàng ngày (EIA)
-    "brent_usd_bbl": "DCOILBRENTEU", # dầu Brent, USD/thùng, hàng ngày (EIA)
-}
-MACRO_FROM = "2021-01-01"  # chỉ giữ từ năm 2021 để giảm dữ liệu
-
-
-def fetch_fred(series_id: str) -> list[dict]:
-    r = requests.get(FRED_CSV_URL.format(sid=series_id), headers=HEADERS, timeout=TIMEOUT)
-    r.raise_for_status()
-    rows = []
-    for line in r.text.strip().splitlines()[1:]:
-        d, v = line.split(",", 1)
-        if v in ("", "."):
-            continue
-        rows.append({"date": d, "value": float(v)})
-    return rows
+# ---------------------------------------------------------------- vĩ mô (Yahoo Finance)
+def fetch_yahoo_close(symbol: str, label: str) -> dict:
+    d = get_json(f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}",
+                 params={"range": "1mo", "interval": "1d"})
+    res = d["chart"]["result"][0]
+    rows = [{"date": datetime.fromtimestamp(t, tz=TZ).date().isoformat(), "value": round(float(c), 3)}
+            for t, c in zip(res["timestamp"], res["indicators"]["quote"][0]["close"]) if c is not None]
+    return {"source": f"Yahoo Finance ({symbol}, {label})", "data": rows, "latest": rows[-1]}
 
 
 def fetch_dxy() -> dict:
     """DXY (ICE US Dollar Index). Ưu tiên Yahoo (DX-Y.NYB), dự phòng Stooq (dx.f)."""
     errs = []
     try:
-        d = get_json("https://query1.finance.yahoo.com/v8/finance/chart/DX-Y.NYB",
-                     params={"range": "1mo", "interval": "1d"})
-        res = d["chart"]["result"][0]
-        ts = res["timestamp"]
-        closes = res["indicators"]["quote"][0]["close"]
-        rows = [{"date": datetime.fromtimestamp(t, tz=TZ).date().isoformat(), "value": round(float(c), 3)}
-                for t, c in zip(ts, closes) if c is not None]
-        return {"source": "Yahoo Finance (DX-Y.NYB, ICE US Dollar Index)", "data": rows, "latest": rows[-1]}
+        return fetch_yahoo_close("DX-Y.NYB", "ICE US Dollar Index")
     except Exception as ex:
         errs.append(f"Yahoo: {ex}")
     try:
         r = requests.get("https://stooq.com/q/d/l/?s=dx.f&i=d", headers=HEADERS, timeout=TIMEOUT)
         r.raise_for_status()
-        lines = r.text.strip().splitlines()[1:]
         rows = []
-        for line in lines[-30:]:
+        for line in r.text.strip().splitlines()[1:][-30:]:
             parts = line.split(",")
             if len(parts) >= 5 and parts[4] not in ("", "N/D"):
                 rows.append({"date": parts[0], "value": round(float(parts[4]), 3)})
@@ -482,38 +457,18 @@ def fetch_dxy() -> dict:
 
 
 def fetch_macro(errors: list) -> dict:
-    out = {"source": "FRED (St. Louis Fed) – fred.stlouisfed.org", "series": {}}
-    for key, sid in FRED_SERIES.items():
-        try:
-            rows = [x for x in fetch_fred(sid) if x["date"] >= MACRO_FROM]
-            out["series"][key] = {"id": sid, "data": rows, "latest": rows[-1] if rows else None}
-        except Exception as ex:
-            errors.append({"source": f"FRED {sid}", "error": str(ex)})
-            out["series"][key] = {"id": sid, "error": str(ex)}
-    # Lạm phát YoY (%) từ CPI, tính trong script theo đúng công thức
-    cpi = out["series"].get("cpi_index", {}).get("data")
-    if cpi:
-        by_month = {x["date"][:7]: x["value"] for x in cpi}
-        yoy = []
-        for x in cpi:
-            y, m = x["date"][:4], x["date"][5:7]
-            prev = by_month.get(f"{int(y) - 1}-{m}")
-            if prev:
-                yoy.append({"date": x["date"], "value": round((x["value"] / prev - 1) * 100, 2)})
-        out["series"]["inflation_yoy_pct"] = {"id": "CPIAUCSL (YoY)", "data": yoy, "latest": yoy[-1] if yoy else None}
-    # DXY thật (ICE) từ Yahoo/Stooq
+    out = {"source": "Yahoo Finance", "series": {}}
     try:
         out["series"]["dxy_ice"] = fetch_dxy()
     except Exception as ex:
         errors.append({"source": "DXY (Yahoo/Stooq)", "error": str(ex)})
         out["series"]["dxy_ice"] = {"error": str(ex)}
-
-    # Tổng nợ công (nghìn tỷ USD) tính sẵn từ triệu USD
-    debt = out["series"].get("public_debt_million_usd", {}).get("data")
-    if debt:
-        conv = [{"date": x["date"], "value": round(x["value"] / 1_000_000, 3)} for x in debt]
-        out["series"]["public_debt_trillion_usd"] = {"id": "GFDEBTN (nghìn tỷ USD)", "data": conv,
-                                                     "latest": conv[-1]}
+    for key, sym, label in (("wti_futures", "CL=F", "NYMEX WTI"), ("brent_futures", "BZ=F", "ICE Brent")):
+        try:
+            out["series"][key] = fetch_yahoo_close(sym, label)
+        except Exception as ex:
+            errors.append({"source": f"Dầu {sym} (Yahoo)", "error": str(ex)})
+            out["series"][key] = {"error": str(ex)}
     return out
 
 
