@@ -1,0 +1,7 @@
+*Cập nhật: 27/11/2026 (tuần tới cập nhật thứ 2, 30/11/2026). Nội dung tổng hợp từ báo chí, không phải số liệu do hệ thống tính.*
+
+- **Mạnh lên ở lao động:** Mỹ tạo thêm 165.000 việc làm trong tháng 10, cao hơn dự báo khoảng 65.000; tỷ lệ thất nghiệp giảm từ 4,2% xuống 4,1%; số việc làm tháng 8 và 9 được điều chỉnh tăng 84.000. Nguồn: [Fox Business](https://foxbusiness.com/economy/us-jobs-report-october-2026), [ABC7 News](https://abc7news.com/story/us-employers-added-surprising-165000-jobs-october-unemployment-rate-dipped-41/20020018/).
+- **Chậm lại ở tiêu dùng thực:** doanh số bán lẻ tháng 10 tăng 0,2%, chậm hơn 0,8% của tháng 9; giá tăng 0,4% nên doanh số thực tăng chậm hơn. Nguồn: [StockAnalysis](https://stockanalysis.com/news/us-retail-sales-rise-october-2026/).
+- **Lạm phát vẫn là áp lực:** CPI tháng 10 tăng 0,4% so với tháng trước, cao hơn dự báo; lương tăng 3,1% trong quý III, thấp nhất từ quý I/2021. Nguồn: [CafeF](https://cafef.vn/lam-phat-my-bat-ngo-tang-manh-hon-du-bao-thi-truong-du-doan-fed-gan-nhu-chac-chan-tang-lai-suat-thang-12-188261110212813124.chn).
+- **Chính sách tiền tệ:** số việc làm mạnh làm tăng khả năng Fed tăng lãi suất trong cuộc họp 8–9/12. Nguồn: [CafeF](https://cafef.vn/lam-phat-tang-gan-gap-doi-muc-tieu-kha-nang-cao-fed-tang-lai-suat-trong-thang-12-188261125210723986.chn).
+- **Đánh giá tổng hợp:** mạnh lên ở lao động, chậm lại ở tiêu dùng thực, lạm phát vẫn cao: tích cực có điều kiện.

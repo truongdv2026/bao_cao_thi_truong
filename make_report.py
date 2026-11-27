@@ -54,6 +54,11 @@ def section_macro(d: dict) -> list[str]:
         ("Cung tiền M2, đã điều chỉnh mùa vụ (Fed H.6, tỷ USD)", "m2_billion_usd", 1, "tỷ USD"),
         ("Tổng nợ công Hoa Kỳ (Kho bạc, nghìn tỷ USD, theo quý)", "public_debt_trillion_usd", 3, "nghìn tỷ USD"),
     ]
+    pending = [
+        "Lạm phát CPI so cùng kỳ",
+        "Chỉ số PCE (lạm phát Fed ưa thích)",
+        "Tỷ lệ thất nghiệp",
+    ]
     out.append("| Chỉ tiêu | Giá trị mới nhất | Ngày |")
     out.append("|---|---:|---|")
     for label, key, dec, unit in rows:
@@ -62,6 +67,21 @@ def section_macro(d: dict) -> list[str]:
             out.append(f"| {label} | {err(s_) or 'Không có dữ liệu'} | |")
         else:
             out.append(f"| {label} | {num(s_['latest']['value'], dec)} {unit} | {s_['latest']['date']} |")
+    for label in pending:
+        out.append(f"| {label} | Chờ nguồn – sẽ cập nhật khi có nguồn đáng tin | |")
+    out.append("")
+    out.extend(weekly_outlook())
+    return out
+
+
+def weekly_outlook() -> list[str]:
+    """Đánh giá kinh tế Mỹ, cập nhật thủ công vào thứ 2 hàng tuần (file weekly_outlook.md)."""
+    f = BASE_DIR / "weekly_outlook.md"
+    out = ["**Đánh giá kinh tế Mỹ (cập nhật thứ 2 hàng tuần)**", ""]
+    if f.exists():
+        out.append(f.read_text(encoding="utf-8").strip())
+    else:
+        out.append("Chưa có đánh giá tuần này.")
     out.append("")
     return out
 
