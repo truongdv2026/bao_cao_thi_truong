@@ -30,6 +30,7 @@ SERIES = [
     ("m2_billion_usd", "M2 (Fed H.6)", "#2ca02c", "tỷ USD"),
     ("unemployment_pct", "Thất nghiệp", "#d62728", "%"),
     ("inflation_yoy_pct", "CPI so cùng kỳ", "#9467bd", "%"),
+    ("public_debt_trillion_usd", "Nợ công (Kho bạc)", "#8c564b", "nghìn tỷ USD"),
 ]
 
 
