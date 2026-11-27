@@ -54,7 +54,6 @@ COIN_IDS = {
 
 # Nguồn (có thể chỉnh tại đây nếu nhà cung cấp đổi endpoint)
 VCB_XML_URL = "https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx"
-SJC_URL = "https://sjc.com.vn/GoldPrice/Services/PriceService.ashx"
 GOLD_API_URL = "https://api.gold-api.com/price/{sym}"
 COINGECKO_URL = "https://api.coingecko.com/api/v3/coins/markets"
 PHUQUY_SILVER_URL = "https://giabac.phuquygroup.vn/"  # Bảng giá bạc Phú Quý (HTML)
@@ -205,30 +204,49 @@ def fetch_usd_vcb() -> dict:
 
 
 # ---------------------------------------------------------------- vàng
-def fetch_sjc() -> dict:
-    r = requests.post(
-        SJC_URL,
-        data={"method": "GetCurrentGoldPrices"},
-        headers=HEADERS,
-        timeout=TIMEOUT,
-    )
-    r.raise_for_status()
-    payload = r.json()
-    items = payload.get("data") or payload.get("Data") or []
-    out = {"sjc_bar": None, "sjc_ring_9999": None}
-    for it in items:
-        name = str(it.get("TypeName", "") or it.get("Type", ""))
-        branch = str(it.get("BranchName", ""))
-        if branch and "Hồ Chí Minh" not in branch:
-            continue  # lấy giá tại TP.HCM (giá chung toàn quốc của SJC)
-        buy, sell = it.get("BuyValue"), it.get("SellValue")
-        if "SJC" in name.upper() and "Miếng" in name and out["sjc_bar"] is None:
-            out["sjc_bar"] = {"name": name, "buy_vnd_luong": r2(buy), "sell_vnd_luong": r2(sell)}
-        elif "9999" in name and "Nhẫn" in name and out["sjc_ring_9999"] is None:
-            out["sjc_ring_9999"] = {"name": name, "buy_vnd_luong": r2(buy), "sell_vnd_luong": r2(sell)}
-    if out["sjc_bar"] is None:
-        raise RuntimeError("Không đọc được giá SJC miếng từ sjc.com.vn")
-    return out
+PHUQUY_GOLD_URL = "https://banggia.phuquygroup.vn/"
+BTMC_GOLD_URL = "https://btmc.vn/"  # chưa có trong allowlist; sẽ bổ sung khi có quyền
+
+
+def parse_phuquy_gold(html: str) -> dict:
+    """Đọc bảng giá vàng Phú Quý (VNĐ/chỉ): mua lẻ, bán lẻ."""
+    import html as htmllib
+
+    upd = re.search(r'app-header__value[^>]*>([^<]+)<', html)
+    items = []
+    for row in re.findall(r"<tr>(.*?)</tr>", html, flags=re.S):
+        name_m = re.search(r'fz-1-3em">([^<]+)</td>', row)
+        if not name_m:
+            continue
+        buy_m = re.search(r'text-buy fz-1-5em">([^<]+)</td>', row)
+        sell_m = re.search(r'text-sell fz-1-5em">([^<]+)</td>', row)
+        name = htmllib.unescape(name_m.group(1)).strip()
+        if "SJC" in name.upper():  # không dùng giá SJC theo yêu cầu
+            continue
+
+        def num(m):
+            if not m:
+                return None
+            t = m.group(1).replace(",", "").replace(".", "").strip()
+            return float(t) if t.isdigit() else None
+
+        buy, sell = num(buy_m), num(sell_m)
+        if buy is None and sell is None:
+            continue
+        items.append({
+            "name": name,
+            "buy_vnd_chi": r2(buy),
+            "sell_vnd_chi": r2(sell),
+            "buy_vnd_luong": r2(buy * 10) if buy else None,
+            "sell_vnd_luong": r2(sell * 10) if sell else None,
+        })
+    if not items:
+        raise RuntimeError("Không đọc được bảng giá vàng trên banggia.phuquygroup.vn")
+    return {
+        "source": "Phú Quý (banggia.phuquygroup.vn)",
+        "updated_at": htmllib.unescape(upd.group(1)).strip() if upd else None,
+        "items": items,
+    }
 
 
 def fetch_xau_usd() -> float:
@@ -255,20 +273,18 @@ def vnd_per_kg_from_oz(usd_oz: float, rate: float) -> float:
 
 def build_gold(rate: float | None, errors: list) -> dict:
     out = {"unit_notes": "1 chỉ = 3,75 g; 1 lượng = 10 chỉ"}
+    phuquy = None
     try:
-        sjc = fetch_sjc()
-        out.update(sjc)
-        for key in ("sjc_bar", "sjc_ring_9999"):
-            item = out.get(key)
-            if item:  # SJC niêm yết theo VNĐ/lượng; chỉ = 1/10 lượng
-                for side in ("buy", "sell"):
-                    v = item.get(f"{side}_vnd_luong")
-                    item[f"{side}_vnd_chi"] = r2(v / 10) if v else None
+        r = requests.get(PHUQUY_GOLD_URL, headers=HEADERS, timeout=TIMEOUT)
+        r.raise_for_status()
+        phuquy = parse_phuquy_gold(r.text)
+        out["phuquy"] = phuquy
     except Exception as ex:
-        errors.append({"source": "SJC", "error": str(ex)})
-        out["sjc_bar"] = None
-        out["sjc_ring_9999"] = None
-        out["sjc_error"] = str(ex)
+        errors.append({"source": "Vàng Phú Quý", "error": str(ex)})
+        out["phuquy"] = {"error": str(ex)}
+
+    # BTMC: chưa có quyền truy cập (btmc.vn bị proxy chặn) -> ghi lỗi, không dừng script
+    out["btmc"] = {"error": "btmc.vn chưa được cấp quyền truy cập (chưa có trong allowlist)"}
 
     usd_oz = None
     try:
@@ -283,22 +299,18 @@ def build_gold(rate: float | None, errors: list) -> dict:
         luong = vnd_per_luong_from_oz(usd_oz, rate)
         out["xau_vnd_chi"] = r2(chi)
         out["xau_vnd_luong"] = r2(luong)
-        sjc_bar = out.get("sjc_bar")
-        if sjc_bar and sjc_bar.get("sell_vnd_luong"):
-            sell = sjc_bar["sell_vnd_luong"]
-            out["premium_sjc_bar_vs_world"] = {
-                "diff_vnd_luong": r2(sell - luong),
-                "diff_pct": pct(sell, luong),
-                "basis": "SJC bán ra / lượng so với XAU quy đổi cùng đơn vị",
-            }
-        ring = out.get("sjc_ring_9999")
-        if ring and ring.get("sell_vnd_luong"):
-            sell = ring["sell_vnd_luong"]
-            out["premium_ring_9999_vs_world"] = {
-                "diff_vnd_luong": r2(sell - luong),
-                "diff_pct": pct(sell, luong),
-                "basis": "Nhẫn 9999 bán ra / lượng so với XAU quy đổi",
-            }
+        if phuquy and phuquy.get("items"):
+            bar = next((i for i in phuquy["items"] if "1 lượng" in i["name"]), None)
+            ring = next((i for i in phuquy["items"] if "Nhẫn" in i["name"]), None)
+            for key, item in (("premium_phuquy_bar_vs_world", bar), ("premium_phuquy_ring_vs_world", ring)):
+                if item and item.get("sell_vnd_luong"):
+                    sell = item["sell_vnd_luong"]
+                    out[key] = {
+                        "item": item["name"],
+                        "diff_vnd_luong": r2(sell - luong),
+                        "diff_pct": pct(sell, luong),
+                        "basis": "Phú Quý bán lẻ / lượng so với XAU quy đổi cùng đơn vị",
+                    }
     return out
 
 

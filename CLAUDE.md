@@ -26,10 +26,10 @@ Trong đó `<thứ, ngày>` lấy từ `market.next_trading_day`, và kèm giá 
 - Top 5 giảm: Mã (% thay đổi)
 
 ## 2) Vàng
-- SJC miếng: mua / bán, VNĐ/chỉ và VNĐ/lượng
-- Nhẫn 9999: mua / bán, VNĐ/chỉ và VNĐ/lượng
+- Phú Quý (`gold.phuquy.items`): từng sản phẩm, mua lẻ / bán lẻ, VNĐ/chỉ và VNĐ/lượng; ghi giờ cập nhật `gold.phuquy.updated_at`
+- BTMC (`gold.btmc`): nếu có `error` thì ghi "Không có dữ liệu BTMC"
 - XAU: USD/ounce; quy đổi VNĐ/chỉ và VNĐ/lượng (tỷ giá Vietcombank: `usd_vcb.sell`)
-- Chênh lệch trong nước – thế giới: `premium_sjc_bar_vs_world` và `premium_ring_9999_vs_world` (VNĐ/lượng và %)
+- Chênh lệch Phú Quý – thế giới: `premium_phuquy_bar_vs_world` và `premium_phuquy_ring_vs_world` (VNĐ/lượng và %)
 
 ## 3) Bạc
 - Giá trong nước (Phú Quý): mua / bán, VNĐ/lượng và VNĐ/kg
